@@ -7,8 +7,10 @@ import {
   HeatmapPoint
 } from '../types';
 
+const apiBaseUrl = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
+
 const apiClient = axios.create({
-  baseURL: '/api',
+  baseURL: `${apiBaseUrl}/api`,
   headers: {
     'Content-Type': 'application/json',
   },
