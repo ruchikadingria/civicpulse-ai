@@ -16,9 +16,6 @@ class Settings(BaseSettings):
     # Clustering threshold in meters
     CLUSTER_RADIUS_METERS: float = 100.0
 
-    # CARTO API Key
-    CARTO_API_KEY: str = os.getenv("CARTO_API_KEY", "cb1_5e9l_1_650749a358c0c674a5682f0a")
-    
     # CORS
     CORS_ORIGINS: List[str] = [
         "http://localhost:5173",
