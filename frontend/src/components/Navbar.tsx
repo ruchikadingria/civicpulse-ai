@@ -87,10 +87,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <Search className="w-3.5 h-3.5" /><span>Track Ticket</span>
               </button>
             </>}
-            <button onClick={() => setCurrentTab('dashboard')} className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentTab === 'dashboard' ? 'bg-white dark:bg-sky-600 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}`}>
-              <BarChart3 className="w-3.5 h-3.5" /><span>{userRole === 'admin' ? 'Admin dashboard' : 'Control Center'}</span>
-              {breachedCount > 0 && <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">{breachedCount}</span>}
-            </button>
+            {userRole === 'admin' && (
+              <button onClick={() => setCurrentTab('dashboard')} className={`flex items-center space-x-2 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${currentTab === 'dashboard' ? 'bg-white dark:bg-sky-600 text-slate-900 dark:text-white shadow-sm' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'}`}>
+                <BarChart3 className="w-3.5 h-3.5" /><span>Admin dashboard</span>
+                {breachedCount > 0 && <span className="px-1.5 py-0.2 text-[10px] font-bold rounded-full bg-rose-500 text-white">{breachedCount}</span>}
+              </button>
+            )}
           </nav>
 
           {/* Right Action Group: Modes, Alerts, Theme, and Far Top-Right Admin / Citizen Mode */}
