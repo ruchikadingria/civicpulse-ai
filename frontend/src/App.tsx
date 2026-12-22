@@ -58,7 +58,7 @@ export const App: React.FC = () => {
   const [userRole, setUserRole] = useState<'citizen' | 'admin'>('citizen');
   
   // Admin Authentication State
-  const [adminUser, setAdminUser] = useState<{ name: string; email: string; role_title?: string } | null>(() => {
+  const [adminUser, setAdminUser] = useState<{ id?: number; name: string; email: string; role_title?: string } | null>(() => {
     try {
       const saved = localStorage.getItem('civicpulse_admin_user');
       return saved ? JSON.parse(saved) : null;
@@ -353,6 +353,9 @@ export const App: React.FC = () => {
     }
     return true;
   });
+  const myAssignedIncidents = userRole === 'admin' && adminUser?.id
+    ? incidents.filter(inc => inc.assigned_admin_id === adminUser.id)
+    : [];
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 flex flex-col font-sans transition-colors duration-200">
@@ -597,6 +600,75 @@ export const App: React.FC = () => {
                 </button>
               </div>
             </div>
+
+            {/* Tickets assigned to the signed-in officer */}
+            <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
+                <div>
+                  <h3 className="text-base font-bold text-slate-900 dark:text-white">My assigned tickets</h3>
+                  <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Track your cases and update field progress.</p>
+                </div>
+                <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-bold text-sky-800 dark:bg-sky-950 dark:text-sky-300">
+                  {myAssignedIncidents.length} {myAssignedIncidents.length === 1 ? 'ticket' : 'tickets'}
+                </span>
+              </div>
+
+              {myAssignedIncidents.length === 0 ? (
+                <p className="rounded-xl bg-slate-50 px-4 py-6 text-center text-sm text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+                  No tickets are assigned to {adminUser?.name || 'this account'} yet.
+                </p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                  <table className="w-full min-w-[680px] text-left text-xs">
+                    <thead className="bg-slate-50 font-semibold text-slate-500 dark:bg-slate-950 dark:text-slate-400">
+                      <tr>
+                        <th className="px-3 py-2.5">Ticket</th>
+                        <th className="px-3 py-2.5">Location</th>
+                        <th className="px-3 py-2.5">Priority</th>
+                        <th className="px-3 py-2.5">Status & progress</th>
+                        <th className="px-3 py-2.5 text-right">Update</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                      {myAssignedIncidents.map(inc => (
+                        <tr key={inc.id} className="hover:bg-slate-50 dark:hover:bg-slate-850">
+                          <td className="px-3 py-3">
+                            <span className="block font-mono font-bold text-sky-600 dark:text-sky-400">{inc.ticket_number}</span>
+                            <span className="mt-0.5 block max-w-xs font-medium text-slate-800 dark:text-slate-200">{inc.title}</span>
+                          </td>
+                          <td className="px-3 py-3 text-slate-600 dark:text-slate-300">
+                            <span className="block font-semibold">{inc.ward_name || inc.ward_id}</span>
+                            <span>{inc.raw_location}</span>
+                          </td>
+                          <td className="px-3 py-3 font-semibold">{inc.severity_level}</td>
+                          <td className="px-3 py-3">
+                            <span className="font-semibold text-slate-700 dark:text-slate-200">{inc.status}</span>
+                            <div className="mt-1.5 flex items-center gap-2">
+                              <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                                <div className="h-full rounded-full bg-sky-500" style={{ width: `${inc.progress_percentage || 0}%` }} />
+                              </div>
+                              <span className="text-[10px] font-mono text-slate-500">{inc.progress_percentage || 0}%</span>
+                            </div>
+                          </td>
+                          <td className="px-3 py-3 text-right">
+                            <button type="button" onClick={() => setInspectIncident(inc)} className="rounded-lg bg-sky-600 px-3 py-1.5 font-bold text-white hover:bg-sky-500">
+                              Update progress
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </section>
+
+            <CityMap
+              incidents={myAssignedIncidents}
+              heatmapPoints={[]}
+              onSelectIncident={inc => setInspectIncident(inc)}
+              theme={theme}
+            />
 
             {/* 1. TOP KPI METRICS BAR */}
             <KpiBar analytics={analytics} loading={loading} />
@@ -971,14 +1043,6 @@ export const App: React.FC = () => {
                 })}
               </div>
             </div>
-
-            {/* 6. INTERACTIVE CITY MAP */}
-            <CityMap
-              incidents={incidents}
-              heatmapPoints={heatmapPoints}
-              onSelectIncident={(inc) => setInspectIncident(inc)}
-              theme={theme}
-            />
 
           </div>
         )}

@@ -99,6 +99,7 @@ def build_incident_response(
         verification_status=inc.verification_status or "VERIFIED",
         verification_confidence=inc.verification_confidence if inc.verification_confidence is not None else 0.92,
         verification_notes=inc.verification_notes,
+        assigned_admin_id=inc.assigned_admin_id,
         assigned_admin_name=inc.assigned_admin_name or "Central Municipal Dispatch",
         assignment_mode=inc.assignment_mode or "AUTOMATIC",
         progress_percentage=inc.progress_percentage or 0,

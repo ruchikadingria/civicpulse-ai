@@ -190,10 +190,10 @@ export const CityMap: React.FC<CityMapProps> = ({
           </div>
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white font-['Outfit']">
-              Geospatial Incident Intelligence & Red Zone Analysis
+              Assigned ticket locations
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Showing {filteredIncidents.length} active civic issues across municipal wards
+              Showing {filteredIncidents.length} mapped tickets
             </p>
           </div>
         </div>

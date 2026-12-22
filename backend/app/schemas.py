@@ -65,6 +65,7 @@ class IncidentResponse(BaseModel):
     verification_status: str = "VERIFIED"
     verification_confidence: float = 0.92
     verification_notes: Optional[str] = None
+    assigned_admin_id: Optional[int] = None
     assigned_admin_name: Optional[str] = "Central Municipal Dispatch"
     assignment_mode: str = "AUTOMATIC"
     progress_percentage: int = 0
