@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 from typing import Optional, Dict, Any, List
 from sqlalchemy.orm import Session
 from ..models import Incident, IncidentLog, Notification, AdminAssignmentProfile
-from ..services.sms_service import notify_citizen_progress_update
 
 logger = logging.getLogger("CivicPulse.ProgressMonitoringAgent")
 
@@ -99,19 +98,6 @@ def update_work_progress(
         incident_id=inc.id,
         ticket_number=inc.ticket_number
     ))
-
-    # 3. Telecom Mobile SMS to Citizen about their Complaint Progress
-    notify_citizen_progress_update(
-        db=db,
-        citizen_name="Citizen",
-        citizen_phone=inc.citizen_contact,
-        ticket_number=inc.ticket_number,
-        title=inc.title,
-        progress_percentage=clamped_progress,
-        status=new_status,
-        work_notes=work_notes,
-        updated_by=updated_by
-    )
 
     db.commit()
     db.refresh(inc)

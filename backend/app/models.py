@@ -167,26 +167,11 @@ class Notification(Base):
     recipient_identifier = Column(String(128), nullable=True, index=True)  # Citizen phone/email or Admin email
     title = Column(String(255), nullable=False)
     message = Column(Text, nullable=False)
-    notification_type = Column(String(64), default="SUBMISSION", index=True)  # SUBMISSION, VERIFICATION, ASSIGNMENT, PROGRESS, WARNING, ESCALATION, RESOLUTION, SMS_DISPATCH
+    notification_type = Column(String(64), default="SUBMISSION", index=True)  # SUBMISSION, VERIFICATION, ASSIGNMENT, PROGRESS, WARNING, ESCALATION, RESOLUTION
     incident_id = Column(Integer, ForeignKey("incidents.id", ondelete="CASCADE"), nullable=True)
     ticket_number = Column(String(32), nullable=True, index=True)
     is_read = Column(Integer, default=0, index=True)  # 0: unread, 1: read
     created_at = Column(DateTime, default=utcnow, index=True)
-
-
-class SmsDispatch(Base):
-    __tablename__ = "sms_dispatches"
-
-    id = Column(Integer, primary_key=True, index=True)
-    recipient_role = Column(String(32), default="ADMIN", index=True)  # ADMIN, CITIZEN
-    recipient_name = Column(String(128), nullable=False)
-    phone_number = Column(String(32), nullable=False, index=True)
-    message = Column(Text, nullable=False)
-    ticket_number = Column(String(32), nullable=True, index=True)
-    dispatch_type = Column(String(64), default="TASK_ALLOCATION")  # TASK_ALLOCATION, PROGRESS_UPDATE, RESOLUTION, URGENT_DISPATCH, SUBMISSION
-    status = Column(String(32), default="DELIVERED")  # DELIVERED, SENT, QUEUED
-    gateway_id = Column(String(64), nullable=True)  # e.g. "DLT-AIRTEL-98214"
-    sent_at = Column(DateTime, default=utcnow, index=True)
 
 
 class IncidentLog(Base):

@@ -7,7 +7,7 @@ class ComplaintSubmissionRequest(BaseModel):
     location: Optional[str] = Field(None, description="Informal or landmark location, e.g., 'Near Sector 14 market'")
     latitude: Optional[float] = Field(None, description="Direct GPS Latitude coordinate")
     longitude: Optional[float] = Field(None, description="Direct GPS Longitude coordinate")
-    citizen_contact: Optional[str] = Field(None, description="Citizen email or phone number for status SMS/updates")
+    citizen_contact: Optional[str] = Field(None, description="Citizen email or phone number for status updates")
     image_url: Optional[str] = Field(None, description="Optional photo URL or base64 preview")
     image_name: Optional[str] = Field(None, description="Optional original filename of the photo attachment")
 
@@ -208,18 +208,6 @@ class AnalyticsOverviewResponse(BaseModel):
     ward_efficiency: List[Dict[str, Any]]
     weekly_trend: List[Dict[str, Any]]
 
-
-class SmsDispatchResponse(BaseModel):
-    id: int
-    recipient_role: str
-    recipient_name: str
-    phone_number: str
-    message: str
-    ticket_number: Optional[str] = None
-    dispatch_type: str
-    status: str
-    gateway_id: Optional[str] = None
-    sent_at: datetime
 
     class Config:
         from_attributes = True

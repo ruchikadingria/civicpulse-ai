@@ -10,8 +10,6 @@ import { ResolutionModal } from './components/dashboard/ResolutionModal';
 import { GovernanceCharts } from './components/dashboard/GovernanceCharts';
 import { AdminLoginModal } from './components/admin/AdminLoginModal';
 import { AddAdminModal } from './components/admin/AddAdminModal';
-import { SmsNotificationToast } from './components/common/SmsNotificationToast';
-import { SmsLogsModal } from './components/admin/SmsLogsModal';
 import { api } from './services/api';
 import type { 
   Incident, 
@@ -20,8 +18,7 @@ import type {
   HeatmapPoint,
   Notification,
   AdminAssignmentProfile,
-  AiExecutiveSummary,
-  SmsDispatch
+  AiExecutiveSummary
 } from './types';
 import { 
   CheckCircle2, 
@@ -47,8 +44,7 @@ import {
   Building2,
   Filter,
   RefreshCw,
-  Sparkles,
-  Smartphone
+  Sparkles
 } from 'lucide-react';
 
 export const App: React.FC = () => {
@@ -72,11 +68,6 @@ export const App: React.FC = () => {
   });
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [isAddAdminModalOpen, setIsAddAdminModalOpen] = useState(false);
-
-  // Telecom Mobile SMS Dispatch State
-  const [smsLogs, setSmsLogs] = useState<SmsDispatch[]>([]);
-  const [latestSms, setLatestSms] = useState<SmsDispatch | null>(null);
-  const [isSmsModalOpen, setIsSmsModalOpen] = useState(false);
 
   // State for Issue Allocation Dropdowns (ticket_id -> selected_officer_id)
   const [selectedOfficerForTicket, setSelectedOfficerForTicket] = useState<Record<number, number>>({});
@@ -144,20 +135,18 @@ export const App: React.FC = () => {
   const loadData = useCallback(async () => {
     try {
       const roleParam = userRole === 'admin' ? 'ADMIN' : 'CITIZEN';
-      const [incidentsData, analyticsData, heatmapData, notifs, profiles, smsData] = await Promise.all([
+      const [incidentsData, analyticsData, heatmapData, notifs, profiles] = await Promise.all([
         api.getIncidents(),
         api.getAnalyticsOverview(),
         api.getHeatmapData(),
         api.getNotifications(roleParam),
-        api.getAdminProfiles(),
-        api.getSmsLogs()
+        api.getAdminProfiles()
       ]);
       setIncidents(incidentsData);
       setAnalytics(analyticsData);
       setHeatmapPoints(heatmapData);
       setNotifications(notifs);
       setAdminProfiles(profiles);
-      setSmsLogs(smsData || []);
     } catch (err) {
       console.error("Failed to load CivicPulse data:", err);
     } finally {
@@ -256,14 +245,6 @@ export const App: React.FC = () => {
       }
       showToast(`Issue assigned to ${targetOfficer?.name || "the selected officer"}.`);
       await loadData();
-      try {
-        const smsList = await api.getSmsLogs('ADMIN');
-        if (smsList && smsList.length > 0) {
-          setLatestSms(smsList[0]);
-        }
-      } catch (e) {
-        console.error(e);
-      }
     } catch (e: any) {
       alert(e.response?.data?.detail || "Failed to assign issue.");
     }
@@ -320,16 +301,8 @@ export const App: React.FC = () => {
 
       showToast(res.is_duplicate 
         ? `Duplicate report matched and clustered into #${res.parent_ticket}` 
-        : `Grievance registered as #${res.ticket_number}! SMS sent.`);
+        : `Complaint submitted. Ticket #${res.ticket_number}.`);
       await loadData();
-      try {
-        const smsList = await api.getSmsLogs(undefined, res.ticket_number);
-        if (smsList && smsList.length > 0) {
-          setLatestSms(smsList[0]);
-        }
-      } catch (e) {
-        console.error(e);
-      }
     } catch (err: any) {
       alert(err.response?.data?.detail || "Failed to submit grievance. Please try again.");
     } finally {
@@ -339,17 +312,9 @@ export const App: React.FC = () => {
 
   // Handle Status Update from Resolution Modal
   const handleStatusUpdated = async (updated: Incident) => {
-    showToast(`Ticket #${updated.ticket_number} marked ${updated.status}. Progress SMS sent to citizen.`);
+    showToast(`Ticket #${updated.ticket_number} marked ${updated.status}.`);
     setIncidents(prev => prev.map(i => i.id === updated.id ? updated : i));
     await loadData();
-    try {
-      const smsList = await api.getSmsLogs('CITIZEN', updated.ticket_number);
-      if (smsList && smsList.length > 0) {
-        setLatestSms(smsList[0]);
-      }
-    } catch (e) {
-      console.error(e);
-    }
   };
 
   // Handle Reseed Demo Data
@@ -613,16 +578,6 @@ export const App: React.FC = () => {
               </div>
 
               <div className="flex items-center space-x-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setIsSmsModalOpen(true)}
-                  className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-500/20 transition active:scale-95 cursor-pointer"
-                  title="Inspect simulated live telecom SMS alerts dispatched to officers and citizens"
-                >
-                  <Smartphone className="w-3.5 h-3.5" />
-                  <span>Mobile SMS ({smsLogs.length})</span>
-                </button>
-
                 <button
                   type="button"
                   onClick={() => setIsAddAdminModalOpen(true)}
@@ -1060,20 +1015,6 @@ export const App: React.FC = () => {
         isOpen={isAddAdminModalOpen}
         onClose={() => setIsAddAdminModalOpen(false)}
         onAdminAdded={handleAdminAdded}
-      />
-
-      {/* Simulated Telecom Mobile SMS Outbound Toast */}
-      <SmsNotificationToast
-        latestSms={latestSms}
-        onClose={() => setLatestSms(null)}
-        onOpenSmsDrawer={() => setIsSmsModalOpen(true)}
-      />
-
-      {/* Telecom Mobile SMS Logs Drawer / Modal */}
-      <SmsLogsModal
-        isOpen={isSmsModalOpen}
-        onClose={() => setIsSmsModalOpen(false)}
-        smsLogs={smsLogs}
       />
 
       {/* Footer */}

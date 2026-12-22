@@ -535,7 +535,7 @@ export const ComplaintForm: React.FC<ComplaintFormProps> = ({ onSubmit, isLoadin
 
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                Citizen Contact <span className="text-[10px] font-normal text-slate-500">(Optional SMS/Email updates)</span>
+                Citizen Contact <span className="text-[10px] font-normal text-slate-500">(Optional)</span>
               </label>
               <div className="relative">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">

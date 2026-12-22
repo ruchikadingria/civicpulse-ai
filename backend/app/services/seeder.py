@@ -1,7 +1,7 @@
 import json
 from datetime import datetime, timedelta, timezone
 from sqlalchemy.orm import Session
-from ..models import Incident, IncidentLog, DuplicateReport, AdminAssignmentProfile, Notification, ComplaintVerification, ComplaintAssignment, SmsDispatch
+from ..models import Incident, IncidentLog, DuplicateReport, AdminAssignmentProfile, Notification, ComplaintVerification, ComplaintAssignment
 from ..agents.location_agent import WARD_REGISTRY
 
 ADMIN_PROFILES_DATA = [
@@ -685,55 +685,5 @@ def seed_database(db: Session, force: bool = False):
                 timestamp=resolved_at
             )
             db.add(res_log)
-
-    # 4. Seed Initial Sample Telecom SMS Dispatches if empty
-    if db.query(SmsDispatch).count() == 0:
-        sample_sms_list = [
-            SmsDispatch(
-                recipient_role="ADMIN",
-                recipient_name="Er. Rajesh Sharma",
-                phone_number="+91 98101 22334",
-                message="[CIVICPULSE GOV] Alert Er. Rajesh Sharma: Grievance #CP-2026-1001 ('Deep Trench Cave-In on Ring Road') alloted to you in Ward 7 - Civil Lines (PWD). Priority: CRITICAL. SLA Target: 6h. Please initiate field inspection.",
-                ticket_number="CP-2026-1001",
-                dispatch_type="TASK_ALLOCATION",
-                status="DELIVERED",
-                gateway_id="DLT-GOV-98214",
-                sent_at=datetime.now(timezone.utc) - timedelta(hours=2)
-            ),
-            SmsDispatch(
-                recipient_role="CITIZEN",
-                recipient_name="Amitabh Sen",
-                phone_number="+91 98111 44556",
-                message="[CIVICPULSE GOV] Update on Ticket #CP-2026-1001: Remediation is now 60% complete. Status: IN_PROGRESS. Notes: Road barricading installed and initial backfill layer laid. Track live at civicpulse.gov.in",
-                ticket_number="CP-2026-1001",
-                dispatch_type="PROGRESS_UPDATE",
-                status="DELIVERED",
-                gateway_id="DLT-GOV-98215",
-                sent_at=datetime.now(timezone.utc) - timedelta(hours=1, minutes=15)
-            ),
-            SmsDispatch(
-                recipient_role="ADMIN",
-                recipient_name="Smt. Sunita Deshmukh",
-                phone_number="+91 98202 33445",
-                message="[CIVICPULSE GOV] Alert Smt. Sunita Deshmukh: Grievance #CP-2026-1002 ('Hazardous Medical Waste Dumping') alloted to you in Ward 3 - Rohini (Sanitation). Priority: HIGH. SLA Target: 12h. Inspection required.",
-                ticket_number="CP-2026-1002",
-                dispatch_type="TASK_ALLOCATION",
-                status="DELIVERED",
-                gateway_id="DLT-GOV-98216",
-                sent_at=datetime.now(timezone.utc) - timedelta(hours=3)
-            ),
-            SmsDispatch(
-                recipient_role="CITIZEN",
-                recipient_name="Pooja Sharma",
-                phone_number="+91 98222 55667",
-                message="[CIVICPULSE GOV] Resolved: Ticket #CP-2026-1007 ('High-Voltage Transformer Sparking') has been OFFICIALLY RESOLVED by Er. Vikram Malhotra. Work verified: Power isolated, insulator replaced. City safety restored.",
-                ticket_number="CP-2026-1007",
-                dispatch_type="RESOLUTION",
-                status="DELIVERED",
-                gateway_id="DLT-GOV-98217",
-                sent_at=datetime.now(timezone.utc) - timedelta(minutes=45)
-            )
-        ]
-        db.add_all(sample_sms_list)
 
     db.commit()

@@ -14,7 +14,6 @@ from .dynamic_severity_agent import calculate_dynamic_severity
 from .verification_assignment_agent import run_verification_agent, run_hybrid_assignment_agent
 from .routing_agent import route_department
 from .sla_agent import assign_sla
-from ..services.sms_service import notify_admin_task_allocated, dispatch_sms
 
 def generate_ticket_number() -> str:
     # Generates a professional city ticket ID, e.g., CP-2026-7842
@@ -341,36 +340,6 @@ async def execute_ingestion_pipeline(
         created_at=now
     )
     db.add(citizen_notice)
-
-    # Telecom Mobile SMS Dispatches
-    # 1. SMS to Citizen confirming receipt and SLA
-    dispatch_sms(
-        db=db,
-        recipient_role="CITIZEN",
-        recipient_name="Citizen",
-        phone_number=request.citizen_contact,
-        message=(
-            f"[CIVICPULSE GOV] Received: Your Grievance #{new_incident.ticket_number} ('{new_incident.title}') "
-            f"has been verified & dispatched to {department}. Target SLA: {sla_hours}h. "
-            f"Track live at civicpulse.gov.in/track/{new_incident.ticket_number}"
-        ),
-        ticket_number=new_incident.ticket_number,
-        dispatch_type="SUBMISSION"
-    )
-
-    # 2. SMS to Admin Officer if task is alloted
-    if assigned_officer:
-        notify_admin_task_allocated(
-            db=db,
-            admin_name=assigned_officer.name,
-            admin_phone=assigned_officer.phone,
-            ticket_number=new_incident.ticket_number,
-            title=new_incident.title,
-            ward_name=new_incident.ward_name,
-            department=new_incident.assigned_department,
-            sla_hours=new_incident.sla_hours,
-            severity=new_incident.severity_level
-        )
 
     # Initial Audit Log
     initial_log = IncidentLog(

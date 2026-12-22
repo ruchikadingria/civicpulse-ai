@@ -5,7 +5,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from ..database import get_db
-from ..models import Incident, AdminAssignmentProfile, Notification, ComplaintAssignment, ComplaintVerification, IncidentLog, SmsDispatch
+from ..models import Incident, AdminAssignmentProfile, Notification, ComplaintAssignment, ComplaintVerification, IncidentLog
 from ..schemas import (
     AdminAssignmentProfileResponse,
     AdminLoginRequest,
@@ -17,13 +17,11 @@ from ..schemas import (
     WorkProgressUpdateRequest,
     NotificationResponse,
     AiExecutiveSummaryResponse,
-    IncidentResponse,
-    SmsDispatchResponse
+    IncidentResponse
 )
 from ..agents.pipeline import build_incident_response
 from ..agents.progress_monitoring_agent import update_work_progress
 from ..agents.analytics_summary_agent import generate_civic_analytics_and_summary
-from ..services.sms_service import notify_admin_task_allocated, dispatch_sms
 
 logger = logging.getLogger("CivicPulse.OperationsRouter")
 
@@ -156,20 +154,6 @@ def approve_critical_assignment(
         ticket_number=inc.ticket_number
     ))
 
-    # Send Mobile SMS to Admin on Task Allotment
-    if target_profile:
-        notify_admin_task_allocated(
-            db=db,
-            admin_name=target_profile.name,
-            admin_phone=target_profile.phone,
-            ticket_number=inc.ticket_number,
-            title=inc.title,
-            ward_name=inc.ward_name,
-            department=inc.assigned_department,
-            sla_hours=inc.sla_hours,
-            severity=inc.severity_level
-        )
-
     db.commit()
     db.refresh(inc)
     return build_incident_response(inc)
@@ -211,34 +195,6 @@ def reassign_incident(
         incident_id=inc.id,
         ticket_number=inc.ticket_number
     ))
-
-    # 1. Send SMS to newly alloted Admin Officer
-    notify_admin_task_allocated(
-        db=db,
-        admin_name=target_profile.name,
-        admin_phone=target_profile.phone,
-        ticket_number=inc.ticket_number,
-        title=inc.title,
-        ward_name=inc.ward_name,
-        department=inc.assigned_department,
-        sla_hours=inc.sla_hours,
-        severity=inc.severity_level
-    )
-
-    # 2. Send SMS to Citizen informing them about officer allotment
-    dispatch_sms(
-        db=db,
-        recipient_role="CITIZEN",
-        recipient_name="Citizen",
-        phone_number=inc.citizen_contact,
-        message=(
-            f"[CIVICPULSE GOV] Update on Ticket #{inc.ticket_number}: Your grievance '{inc.title}' "
-            f"has been alloted to {target_profile.name} ({target_profile.role_title}, {target_profile.department}). "
-            f"Field team is active."
-        ),
-        ticket_number=inc.ticket_number,
-        dispatch_type="TASK_ALLOCATION"
-    )
 
     db.commit()
     db.refresh(inc)
@@ -342,23 +298,3 @@ def get_ai_executive_summary(
     """
     summary = generate_civic_analytics_and_summary(db)
     return summary
-
-
-# ── 7. TELECOM MOBILE SMS LOGS (ADMIN ALLOTMENT & CITIZEN PROGRESS) ──
-@router.get("/sms/logs", response_model=List[SmsDispatchResponse])
-def get_sms_logs(
-    role: Optional[str] = Query(None, description="ADMIN or CITIZEN"),
-    ticket_number: Optional[str] = Query(None),
-    limit: int = Query(50, ge=1, le=100),
-    db: Session = Depends(get_db)
-):
-    """
-    Returns outbound Telecom SMS dispatches sent to Admin officers and Citizens.
-    """
-    query = db.query(SmsDispatch)
-    if role:
-        query = query.filter(SmsDispatch.recipient_role == role.upper())
-    if ticket_number:
-        query = query.filter(SmsDispatch.ticket_number == ticket_number.upper().strip())
-    return query.order_by(SmsDispatch.sent_at.desc()).limit(limit).all()
-

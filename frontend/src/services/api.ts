@@ -145,8 +145,4 @@ export const api = {
     return res.data;
   },
 
-  getSmsLogs: async (role?: 'CITIZEN' | 'ADMIN', ticketNumber?: string): Promise<any[]> => {
-    const res = await apiClient.get('/operations/sms/logs', { params: { role, ticket_number: ticketNumber } });
-    return res.data;
-  }
 };

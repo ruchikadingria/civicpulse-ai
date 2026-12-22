@@ -66,24 +66,11 @@ export interface Notification {
   recipient_identifier?: string | null;
   title: string;
   message: string;
-  notification_type: 'SUBMISSION' | 'VERIFICATION' | 'ASSIGNMENT' | 'PROGRESS' | 'WARNING' | 'ESCALATION' | 'RESOLUTION' | 'SMS_DISPATCH';
+  notification_type: 'SUBMISSION' | 'VERIFICATION' | 'ASSIGNMENT' | 'PROGRESS' | 'WARNING' | 'ESCALATION' | 'RESOLUTION';
   incident_id?: number | null;
   ticket_number?: string | null;
   is_read: number;
   created_at: string;
-}
-
-export interface SmsDispatch {
-  id: number;
-  recipient_role: 'ADMIN' | 'CITIZEN';
-  recipient_name: string;
-  phone_number: string;
-  message: string;
-  ticket_number?: string | null;
-  dispatch_type: 'TASK_ALLOCATION' | 'PROGRESS_UPDATE' | 'RESOLUTION' | 'URGENT_DISPATCH' | 'SUBMISSION';
-  status: string;
-  gateway_id?: string | null;
-  sent_at: string;
 }
 
 export interface AiExecutiveSummary {
